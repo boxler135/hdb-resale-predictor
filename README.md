@@ -1,1 +1,36 @@
 # hdb-resale-predictor
+
+Predict HDB resale flat prices in Singapore from flat details and location.
+
+## Data sources
+
+All data is public and comes from [data.gov.sg](https://data.gov.sg).
+
+| Data | data.gov.sg dataset | Saved as |
+|---|---|---|
+| Resale flat prices, 1990–1999 | [d_ebc5ab87086db484f88045b47411ebc5](https://data.gov.sg/datasets/d_ebc5ab87086db484f88045b47411ebc5/view) | `d_ebc5ab87086db484f88045b47411ebc5.csv` |
+| Resale flat prices, 2000–Feb 2012 | [d_43f493c6c50d54243cc1eab0df142d6a](https://data.gov.sg/datasets/d_43f493c6c50d54243cc1eab0df142d6a/view) | `d_43f493c6c50d54243cc1eab0df142d6a.csv` |
+| Resale flat prices, Mar 2012–Dec 2014 | [d_2d5ff9ea31397b66239f245f57751537](https://data.gov.sg/datasets/d_2d5ff9ea31397b66239f245f57751537/view) | `d_2d5ff9ea31397b66239f245f57751537.csv` |
+| Resale flat prices, Jan 2015–Dec 2016 | [d_ea9ed51da2787afaf8e51f827c304208](https://data.gov.sg/datasets/d_ea9ed51da2787afaf8e51f827c304208/view) | `d_ea9ed51da2787afaf8e51f827c304208.csv` |
+| Resale flat prices, Jan 2017 onwards | [d_8b84c4ee58e3cfc0ece0d773c8ca6abc](https://data.gov.sg/datasets/d_8b84c4ee58e3cfc0ece0d773c8ca6abc/view) | `d_8b84c4ee58e3cfc0ece0d773c8ca6abc.csv` |
+| LTA MRT station exits | [d_b39d3a0871985372d7e1637193335da5](https://data.gov.sg/datasets/d_b39d3a0871985372d7e1637193335da5/view) | `mrt_exits.geojson` |
+| General information of schools (MOE) | [d_688b934f82c1059ed0a6993d2a829089](https://data.gov.sg/datasets/d_688b934f82c1059ed0a6993d2a829089/view) | `schools.csv` |
+
+The resale files hold one row per sale: month, town, flat type, block, street, storey range, floor area, flat model, lease start year and resale price. The MRT file holds the coordinates of every station exit. The schools file holds each school's name, address, postal code and level, but no coordinates.
+
+## What was done with the data
+
+`src/fetch_data.py` downloads every dataset above through the data.gov.sg API into `data/raw/`. The MRT and school files are saved unchanged.
+
+The five resale files are combined into one table, `data/raw/resale.parquet` (992,292 sales, Jan 1990 to Dec 2026). Only the 2015+ files have a `remaining_lease` column, and they use different formats. The script drops that column so it can be recomputed the same way for every year from `lease_commence_date`.
+
+`data/raw/` is not committed to git. Run the script to recreate it.
+
+## Setup
+
+```bash
+python -m venv .venv
+.venv/Scripts/activate      # Windows; on macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+python src/fetch_data.py
+```
