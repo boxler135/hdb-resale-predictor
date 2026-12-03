@@ -26,7 +26,19 @@ The five resale files are combined into one table, `data/raw/resale.parquet` (99
 
 `src/geocode.py` looks up the latitude and longitude of every unique block (10,039) and school (337) with the [OneMap](https://www.onemap.gov.sg) search API. Results go to `data/raw/blocks_geocoded.csv` and `data/raw/schools_geocoded.csv`. All schools were found. 136 blocks were not found, most likely because they have since been demolished. They cover 11,804 sales (1.2%), all before 2015, and are dropped.
 
-`data/raw/` is not committed to git. Run the scripts to recreate it.
+`src/features.py` builds `data/processed/features.parquet` (980,488 sales). It adds:
+
+| Feature | Meaning |
+|---|---|
+| `remaining_lease` | Years left on the 99-year lease at the time of sale |
+| `storey_mid` | Middle of the storey range, e.g. `07 TO 09` is 8 |
+| `month_idx` | Months since Jan 1990, for the market trend |
+| `mrt_dist_m`, `nearest_mrt` | Straight-line distance in metres to the nearest MRT exit, and that station |
+| `primary_schools_1km` | Primary schools within 1 km, the radius used for primary school admission priority |
+
+It also merges spelling variants (`MULTI-GENERATION` and `MULTI GENERATION`) and makes `flat_model` upper case, since casing differs between the yearly files.
+
+`data/raw/` and `data/processed/` are not committed to git. Run the scripts to recreate them.
 
 ## Setup
 
@@ -36,6 +48,7 @@ python -m venv .venv
 pip install -r requirements.txt
 python src/fetch_data.py
 python src/geocode.py       # needs a free OneMap account, see below
+python src/features.py
 ```
 
 `geocode.py` needs OneMap credentials in a `.env` file at the repo root (never commit it):

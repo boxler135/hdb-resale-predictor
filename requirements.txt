@@ -7,3 +7,4 @@ shap>=0.45
 matplotlib>=3.8
 streamlit>=1.36
 pyarrow>=15
+jupyter>=1.0
