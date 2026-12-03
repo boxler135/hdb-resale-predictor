@@ -24,7 +24,9 @@ The resale files hold one row per sale: month, town, flat type, block, street, s
 
 The five resale files are combined into one table, `data/raw/resale.parquet` (992,292 sales, Jan 1990 to Dec 2026). Only the 2015+ files have a `remaining_lease` column, and they use different formats. The script drops that column so it can be recomputed the same way for every year from `lease_commence_date`.
 
-`data/raw/` is not committed to git. Run the script to recreate it.
+`src/geocode.py` looks up the latitude and longitude of every unique block (10,039) and school (337) with the [OneMap](https://www.onemap.gov.sg) search API. Results go to `data/raw/blocks_geocoded.csv` and `data/raw/schools_geocoded.csv`. All schools were found. 136 blocks were not found, most likely because they have since been demolished. They cover 11,804 sales (1.2%), all before 2015, and are dropped.
+
+`data/raw/` is not committed to git. Run the scripts to recreate it.
 
 ## Setup
 
@@ -33,4 +35,14 @@ python -m venv .venv
 .venv/Scripts/activate      # Windows; on macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 python src/fetch_data.py
+python src/geocode.py       # needs a free OneMap account, see below
 ```
+
+`geocode.py` needs OneMap credentials in a `.env` file at the repo root (never commit it):
+
+```
+ONEMAP_EMAIL=you@example.com
+ONEMAP_PASSWORD=yourpassword
+```
+
+The first run takes about 45 minutes. Reruns skip addresses already looked up.
